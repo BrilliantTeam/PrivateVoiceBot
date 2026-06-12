@@ -28,7 +28,7 @@ public class PrivateVoiceBot {
         config = new SimpleYaml("PrivateVoiceBot", "config.yml");
         try {
             jda = JDABuilder.createDefault(config.getString("token"))
-                    .enableIntents(GatewayIntent.GUILD_MEMBERS, GatewayIntent.MESSAGE_CONTENT)
+                    .enableIntents(GatewayIntent.GUILD_MEMBERS)
                     .setMemberCachePolicy(MemberCachePolicy.ALL)
                     .setChunkingFilter(ChunkingFilter.ALL)
                     .addEventListeners(new GuildVoiceUpdate(), new SlashCommandInteraction(), new ChannelDelete(), new ChannelUpdateName())

@@ -11,6 +11,7 @@ import com.nontage.utils.SimpleYaml;
 import com.nontage.utils.SlashCommand;
 import com.nontage.utils.VoiceTimer;
 import com.nontage.voice.VoiceGuildManager;
+import com.nontage.voice.VoicePersistence;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.requests.GatewayIntent;
@@ -40,6 +41,7 @@ public class PrivateVoiceBot {
             System.out.println("JDA Loaded!");
             SlashCommand.register(new VoiceCommand(), new AboutCommand(), new SetUpCommand());
             jda.getGuilds().forEach(guild -> {
+                VoicePersistence.loadGuildChannels(guild, manager);
                 manager.removeExceptionChannel(guild.getIdLong());
             });
         } catch (Exception e) {

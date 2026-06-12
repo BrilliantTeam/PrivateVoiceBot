@@ -41,7 +41,7 @@ public class VoiceCommand extends SlashCommand {
                         new SubcommandData(VoiceCommands.TRANSFER.getName(), VoiceCommands.TRANSFER.getDescription())
                                 .addOption(OptionType.USER, "user", "指定使用者", true),
                         new SubcommandData(VoiceCommands.SET_LIMIT.getName(), VoiceCommands.SET_LIMIT.getDescription())
-                                .addOption(OptionType.INTEGER, "limit", "人數上限(0為不限制)", true),
+                                .addOption(OptionType.INTEGER, "limit", "人數上限（0為不限制）", true),
 
                         new SubcommandData(VoiceCommands.RELOAD.getName(), VoiceCommands.RELOAD.getDescription()),
                         new SubcommandData(VoiceCommands.INFO.getName(), VoiceCommands.INFO.getDescription()),

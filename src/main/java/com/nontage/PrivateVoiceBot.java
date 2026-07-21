@@ -14,8 +14,18 @@ import com.nontage.voice.VoiceGuildManager;
 import com.nontage.voice.VoicePersistence;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
+import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.dv8tion.jda.api.utils.MemberCachePolicy;
+import net.dv8tion.jda.api.utils.cache.CacheFlag;
+
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
 
 public class PrivateVoiceBot {
+    public static final Set<GatewayIntent> INTENTS =
+            Collections.unmodifiableSet(EnumSet.of(GatewayIntent.GUILD_VOICE_STATES));
+
     public static SimpleYaml config;
     public static VoiceGuildManager manager;
     public static JDA jda;
@@ -24,7 +34,9 @@ public class PrivateVoiceBot {
     public static void main(String[] args) {
         config = new SimpleYaml("PrivateVoiceBot", "config.yml");
         try {
-            jda = JDABuilder.createDefault(config.getString("token"))
+            jda = JDABuilder.createLight(config.getString("token"), INTENTS)
+                    .setMemberCachePolicy(MemberCachePolicy.VOICE)
+                    .enableCache(CacheFlag.VOICE_STATE)
                     .addEventListeners(new GuildVoiceUpdate(), new SlashCommandInteraction(), new ChannelDelete(), new ChannelUpdateName())
                     .build();
             System.out.println("Initiation JDA...");

@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Member;
 import com.nontage.PrivateVoiceBot;
 
 import java.io.*;
@@ -76,15 +75,8 @@ public class VoicePersistence {
                     continue;
                 }
 
-                VoiceUser owner = manager.getUserById(guild.getIdLong(), ownerId).orElse(null);
-                if (owner == null) {
-                    Member member = guild.getMemberById(ownerId);
-                    if (member == null) {
-                        System.err.println("Member not found for ownerId: " + ownerId + ", skipping channel: " + channelId);
-                        continue;
-                    }
-                    owner = new VoiceUser(member, guild.getIdLong(), manager);
-                }
+                VoiceUser owner = manager.getUserById(guild.getIdLong(), ownerId)
+                        .orElseGet(() -> new VoiceUser(ownerId, guild.getIdLong(), manager));
 
                 VoiceChannel channel = new VoiceChannel(channelId, owner, name, discordChannel);
                 channel.setPrivate(isPrivate);
@@ -94,16 +86,8 @@ public class VoicePersistence {
                 List<String> invitedIds = (List<String>) channelData.get("invitedUsers");
                 for (String id : invitedIds) {
                     long userId = Long.parseLong(id);
-                    VoiceUser invited = manager.getUserById(guild.getIdLong(), userId).orElse(null);
-                    if (invited == null) {
-                        Member invitedMember = guild.getMemberById(userId);
-                        if (invitedMember == null) {
-                            System.err.println("Invited member not found for userId: " + userId + ", skipping.");
-                            continue;
-                        }
-                        invited = new VoiceUser(invitedMember, guild.getIdLong(), manager);
-                    }
-                    channel.inviteUser(invited);
+                    channel.inviteUser(manager.getUserById(guild.getIdLong(), userId)
+                            .orElseGet(() -> new VoiceUser(userId, guild.getIdLong(), manager)));
                 }
 
                 manager.addChannel(guild.getIdLong(), channel);

@@ -21,7 +21,7 @@ public class GuildVoiceUpdate extends ListenerAdapter {
         }
         VoiceUser voiceUser;
         var optionalVoiceUser = manager.getUserById(guild.getIdLong(), member.getIdLong());
-        voiceUser = optionalVoiceUser.orElseGet(() -> new VoiceUser(member, guild.getIdLong(), manager));
+        voiceUser = optionalVoiceUser.orElseGet(() -> new VoiceUser(member.getIdLong(), guild.getIdLong(), manager));
         var privateVoiceChannelMap = PrivateVoiceBot.config.getMap("privateVoiceChannelId", Long.class, Long.class);
         Long privateVoiceChannelId = privateVoiceChannelMap.get(guild.getIdLong());
         if (event.getChannelJoined() != null && privateVoiceChannelId != null && event.getChannelJoined().getIdLong() == privateVoiceChannelId) {

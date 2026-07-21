@@ -138,11 +138,11 @@ public class VoiceCommand extends SlashCommand {
                             .setColor(Color.decode(config.getString("infoColor")))
                             .setTitle(sender.getEffectiveName() + " 的頻道資訊")
                             .setDescription("頻道名稱：` " + voiceUser.getSelfVoiceChannel().getName() + " `\n" +
-                                    "頻道持有：" + voiceUser.getSelfVoiceChannel().getOwner().getMember().getAsMention() + "\n" +
+                                    "頻道持有：" + voiceUser.getSelfVoiceChannel().getOwner().getAsMention() + "\n" +
                                     "頻道類型：` " + (voiceUser.getSelfVoiceChannel().isPrivate() ? "私人" : "公開") + " `\n" +
                                     "當前人數：` " + memberCount + "／" + (voiceUser.getSelfVoiceChannel().isPrivate() ? (voiceUser.getSelfVoiceChannel().getInvitedUsers().size() + 1) : "∞") + " `\n" +
                                     "邀請列表：" + voiceUser.getSelfVoiceChannel().getInvitedUsers().stream()
-                                    .map(user -> user.getMember().getAsMention())
+                                    .map(VoiceUser::getAsMention)
                                     .reduce((a, b) -> a + "、" + b).orElse("` 無 `"))
                             .build()).setEphemeral(config.getBoolean("commandMessageEphemeral")).queue();
                 }, () -> {
@@ -179,7 +179,7 @@ public class VoiceCommand extends SlashCommand {
                                         .build()).setEphemeral(config.getBoolean("commandMessageEphemeral")).queue();
                             }
                             , () -> {
-                                voiceUser.getSelfVoiceChannel().inviteUser(new VoiceUser(Objects.requireNonNull(event.getGuild().getMember(target)), guildId, manager));
+                                voiceUser.getSelfVoiceChannel().inviteUser(new VoiceUser(target.getIdLong(), guildId, manager));
                                 event.replyEmbeds(TextUtils.getGlobalEmbed()
                                         .setColor(Color.decode(config.getString("successColor")))
                                         .setTitle(config.getString("successTitle"))
@@ -279,7 +279,7 @@ public class VoiceCommand extends SlashCommand {
                                 .setDescription(config.getString("commandTransferSuccess"))
                                 .build()).setEphemeral(config.getBoolean("commandMessageEphemeral")).queue();
                     }, () -> {
-                        voiceUser.getSelfVoiceChannel().transferOwner(new VoiceUser(Objects.requireNonNull(event.getGuild().getMember(target)), guildId, manager));
+                        voiceUser.getSelfVoiceChannel().transferOwner(new VoiceUser(target.getIdLong(), guildId, manager));
                         event.replyEmbeds(TextUtils.getGlobalEmbed()
                                 .setColor(Color.decode(config.getString("successColor")))
                                 .setTitle(config.getString("successTitle"))

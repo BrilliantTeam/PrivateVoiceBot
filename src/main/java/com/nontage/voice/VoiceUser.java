@@ -11,21 +11,24 @@ import java.util.Objects;
 import static com.nontage.PrivateVoiceBot.config;
 
 public class VoiceUser {
-    private final Member member;
     private final long userId;
     private final long guildId;
     private final VoiceGuildManager manager;
 
-    public VoiceUser(Member member, long guildId, VoiceGuildManager manager) {
-        this.member = member;
-        this.userId = member.getIdLong();
+    public VoiceUser(long userId, long guildId, VoiceGuildManager manager) {
+        this.userId = userId;
         this.guildId = guildId;
         this.manager = manager;
         manager.addUser(guildId, this);
     }
 
     public Member getMember() {
-        return member;
+        var guild = PrivateVoiceBot.jda.getGuildById(guildId);
+        return guild == null ? null : guild.getMemberById(userId);
+    }
+
+    public String getAsMention() {
+        return "<@" + userId + ">";
     }
 
     public long getUserId() {
@@ -49,16 +52,17 @@ public class VoiceUser {
                     .queue(voiceChannel -> {
                         VoiceChannel newChannel = new VoiceChannel(voiceChannel.getIdLong(), this, channelName, voiceChannel);
                         manager.addChannel(guildId, newChannel);
-                        if (this.member.getVoiceState() != null && this.member.getVoiceState().inAudioChannel()) {
-                            voiceChannel.getGuild().moveVoiceMember(this.member, voiceChannel).queue(
-                                success -> System.out.println("Moved member " + member.getId() + " to channel " + voiceChannel.getId()),
+                        Member member = getMember();
+                        if (member != null && member.getVoiceState() != null && member.getVoiceState().inAudioChannel()) {
+                            voiceChannel.getGuild().moveVoiceMember(member, voiceChannel).queue(
+                                success -> System.out.println("Moved member " + userId + " to channel " + voiceChannel.getId()),
                                 failure -> System.err.println("Failed to move member: " + failure.getMessage())
                             );
                         } else {
-                            System.out.println("Member " + member.getId() + " is not in an audio channel, skipping move.");
+                            System.out.println("Member " + userId + " is not in an audio channel, skipping move.");
                         }
                         voiceChannel.getManager()
-                                .putMemberPermissionOverride(member.getIdLong(),
+                                .putMemberPermissionOverride(userId,
                                         List.of(Permission.VIEW_CHANNEL, Permission.VOICE_CONNECT),
                                         new HashSet<>()).queue();
                     });

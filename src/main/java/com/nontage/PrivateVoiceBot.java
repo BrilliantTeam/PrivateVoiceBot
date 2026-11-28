@@ -36,7 +36,7 @@ public class PrivateVoiceBot {
         try {
             jda = JDABuilder.createLight(config.getString("token"), INTENTS)
                     .setMemberCachePolicy(MemberCachePolicy.VOICE)
-                    .enableCache(CacheFlag.VOICE_STATE)
+                    .enableCache(CacheFlag.VOICE_STATE, CacheFlag.MEMBER_OVERRIDES)
                     .addEventListeners(new GuildVoiceUpdate(), new SlashCommandInteraction(), new ChannelDelete(), new ChannelUpdateName())
                     .build();
             System.out.println("Initiation JDA...");
